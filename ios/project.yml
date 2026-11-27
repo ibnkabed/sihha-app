@@ -1,0 +1,27 @@
+# Sihha iPhone app (XcodeGen), with no AI model and no third-party package. Built unsigned by .github/workflows/build.yml.
+name: Sihha
+options:
+  bundleIdPrefix: io.github.ibnkabed
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+targets:
+  Sihha:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: Sihha
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.ibnkabed.sihha
+        PRODUCT_NAME: Sihha
+        INFOPLIST_FILE: Sihha/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Sihha/Sihha.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
