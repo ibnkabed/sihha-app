@@ -14,23 +14,23 @@ struct SihhaApp: App {
     }
 }
 
-enum Tab: Hashable { case home, results, data, meds, more }
+enum AppTab: Hashable { case home, results, data, meds, more }
 
 struct RootView: View {
-    @State private var tab: Tab = .home
+    @State private var tab: AppTab = .home
 
     var body: some View {
         TabView(selection: $tab) {
             NavigationStack { HomeView(tab: $tab) }
-                .tabItem { Label(tr("Home", "الرئيسية"), systemImage: "house.fill") }.tag(Tab.home)
+                .tabItem { Label(tr("Home", "الرئيسية"), systemImage: "house.fill") }.tag(AppTab.home)
             NavigationStack { ResultsView() }
-                .tabItem { Label(tr("Results", "التحاليل"), systemImage: "testtube.2") }.tag(Tab.results)
+                .tabItem { Label(tr("Results", "التحاليل"), systemImage: "testtube.2") }.tag(AppTab.results)
             NavigationStack { DataView() }
-                .tabItem { Label(tr("Data", "البيانات"), systemImage: "waveform.path.ecg") }.tag(Tab.data)
+                .tabItem { Label(tr("Data", "البيانات"), systemImage: "waveform.path.ecg") }.tag(AppTab.data)
             NavigationStack { MedsView() }
-                .tabItem { Label(tr("Meds", "الأدوية"), systemImage: "pills.fill") }.tag(Tab.meds)
+                .tabItem { Label(tr("Meds", "الأدوية"), systemImage: "pills.fill") }.tag(AppTab.meds)
             NavigationStack { MoreView() }
-                .tabItem { Label(tr("More", "المزيد"), systemImage: "line.3.horizontal") }.tag(Tab.more)
+                .tabItem { Label(tr("More", "المزيد"), systemImage: "line.3.horizontal") }.tag(AppTab.more)
         }
     }
 }
@@ -65,7 +65,7 @@ struct CardBox<Content: View>: View {
 
 struct HomeView: View {
     @EnvironmentObject private var data: HealthData
-    @Binding var tab: Tab
+    @Binding var tab: AppTab
 
     var body: some View {
         let series = data.series()
