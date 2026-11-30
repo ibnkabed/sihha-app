@@ -78,10 +78,13 @@ final class SihhaUITests: XCTestCase {
             sync.tap()
             sleep(3)
             shot("en-06-health-permission")
-            for label in ["Turn On All", "Allow"] {
-                let b = app.buttons[label]
-                if b.waitForExistence(timeout: 5) { b.tap(); sleep(1) }
-            }
+            // The Health access sheet: "Select All …" (older iOS: "Turn On All"), then "Allow"
+            let all = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Select All' OR label == 'Turn On All'")).firstMatch
+            XCTAssertTrue(all.waitForExistence(timeout: 10), "the Health access sheet opens")
+            all.tap(); sleep(1)
+            shot("en-06b-health-selected")
+            app.buttons["Allow"].firstMatch.tap()
+            XCTAssertTrue(app.navigationBars["Data"].waitForExistence(timeout: 10), "back on Data after allowing")
             sleep(3)
             shot("en-07-data-after-sync")
         }
