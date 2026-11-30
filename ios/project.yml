@@ -25,3 +25,21 @@ targets:
         CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_USER_SCRIPT_SANDBOXING: NO
+    scheme:
+      testTargets:
+        - SihhaUITests
+  # Walks every screen in the simulator and keeps a screenshot of each (.github/workflows/simulator-test.yml)
+  SihhaUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: SihhaUITests
+    dependencies:
+      - target: Sihha
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.ibnkabed.sihha.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Sihha
+        CODE_SIGN_STYLE: Automatic
