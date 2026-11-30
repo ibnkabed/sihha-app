@@ -31,3 +31,10 @@ Sihha does not diagnose or recommend treatment. Medical decisions stay with your
 MIT. See [LICENSE](LICENSE).
 
 Copyright (c) 2026 IbnKabed
+
+## خريطة الملفات
+
+- `ios/` — أساسي: كود تطبيق iPhone بـ SwiftUI ومشروع XcodeGen.
+- `.github/` — أساسي: بناء IPA على GitHub Actions.
+- `backups/` — بيانات: النسخة الاحتياطية الواحدة يجددها حارس المشاريع، خارج Git.
+- `exports/` — مولَّد: مخرجات تصدير محلية، خارج Git ويجوز حذفها.
