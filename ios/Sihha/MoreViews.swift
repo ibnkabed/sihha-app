@@ -177,6 +177,7 @@ struct AboutView: View {
                 if let status { Text(status).font(.footnote) }
             }
             Section {
+                Link(tr("Source code on GitHub", "الكود المصدري على GitHub"), destination: URL(string: "https://github.com/ibnkabed/sihha-app")!)
                 Text("Copyright (c) 2026 IbnKabed").font(.caption).foregroundStyle(.secondary)
                     .environment(\.layoutDirection, .leftToRight)
             }
