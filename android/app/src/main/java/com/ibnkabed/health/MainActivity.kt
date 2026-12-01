@@ -522,6 +522,8 @@ fun AboutScreen(store: Store, ai: HealthAi?) {
         OutlinedButton(onClick = { save.launch("health-${LocalDate.now()}.json") }) { Text(stringResource(R.string.export)) }
         OutlinedButton(onClick = { load.launch(arrayOf("application/json")) }) { Text(stringResource(R.string.import_data)) }
         TextButton(onClick = { confirm = true }) { Text(stringResource(R.string.clear_all), color = Red) }
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        TextButton(onClick = { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/ibnkabed/sihha-app"))) }) { Text(tr("Source code on GitHub", "الكود المصدري على GitHub")) }
         Text("Copyright (c) 2026 IbnKabed · ${BuildConfig.VERSION_NAME}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (confirm) AlertDialog(onDismissRequest = { confirm = false }, text = { Text(stringResource(R.string.clear_confirm)) },

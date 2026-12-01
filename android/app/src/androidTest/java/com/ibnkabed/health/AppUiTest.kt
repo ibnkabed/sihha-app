@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.FixMethodOrder
@@ -89,14 +90,15 @@ class AppUiTest {
         tap("Reports and doctor visit"); waitFor("For your next doctor visit"); shot("en-11-visit")
         pressBack()
         tap("Coming up: tests and follow-ups"); tap("Plan a test or visit")
-        field("What", "Vitamin D re-test"); field("When (YYYY-MM-DD)", "2027-03-01"); tap("Save")
+        field("What", "Vitamin D re-test"); rule.onAllNodes(hasSetTextAction() and hasText("When (YYYY-MM-DD)", substring = true)).onFirst().performTextReplacement("2027-03-01"); tap("Save")
+        rule.waitUntil(10_000) { rule.onAllNodes(hasText("Plan a test or visit") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() && rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty() }
         waitFor("Vitamin D re-test"); shot("en-12-coming-up")
         pressBack()
         tap("Medical profile"); field("Blood type", "O+"); tap("Save"); waitFor("Saved"); shot("en-13-profile")
         pressBack()
-        tap("About and data"); shot("en-14-about")
+        tap("About and data"); waitFor("Source code on GitHub"); shot("en-14-about")
         pressBack()
-        tap("Home"); waitFor("Vitamin D3"); shot("en-15-home-filled")
+        tap("Home"); waitFor("Vitamin D3"); waitFor("Vitamin D re-test"); shot("en-15-home-filled")
     }
 
     @Test fun test2_Arabic() {
