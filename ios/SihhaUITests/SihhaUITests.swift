@@ -84,11 +84,13 @@ final class SihhaUITests: XCTestCase {
             all.tap(); sleep(1)
             shot("en-06b-health-selected")
             // Its confirm button keeps one identifier while its label changes ("Allow", "Continue")
-            for _ in 0..<3 {
-                let allow = app.buttons["UIA.Health.Allow.Button"]
-                guard allow.waitForExistence(timeout: 5) else { break }
-                allow.tap(); sleep(2)
-            }
+            // and it sits at the foot of a long list, so scroll down to it first.
+            let allow = app.descendants(matching: .any)["UIA.Health.Allow.Button"]
+            for _ in 0..<8 where !(allow.exists && allow.isHittable) { app.swipeUp(velocity: .fast) }
+            XCTAssertTrue(allow.waitForExistence(timeout: 10), "the Health sheet's confirm button")
+            allow.tap(); sleep(3)
+            if allow.exists && allow.isHittable { allow.tap(); sleep(3) }
+            XCTAssertFalse(app.navigationBars["Health Access"].exists, "the Health sheet closed")
             XCTAssertTrue(app.navigationBars["Data"].waitForExistence(timeout: 10), "back on Data after allowing")
             sleep(3)
             shot("en-07-data-after-sync")
