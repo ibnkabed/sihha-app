@@ -37,11 +37,3 @@ The Android app is in [`android/`](android) (Kotlin and Jetpack Compose, Gradle)
 MIT. See [LICENSE](LICENSE).
 
 Copyright (c) 2026 IbnKabed
-
-## خريطة الملفات
-
-- `android/` — أساسي: تطبيق Android بـ Kotlin وCompose؛ و`android/store/` مواد المتجر محلية خارج Git، و`android/build` و`android/app/build` مولَّد.
-- `ios/` — أساسي: كود تطبيق iPhone بـ SwiftUI ومشروع XcodeGen.
-- `.github/` — أساسي: بناء IPA على GitHub Actions.
-- `backups/` — بيانات: النسخة الاحتياطية الواحدة يجددها حارس المشاريع، خارج Git.
-- `exports/` — مولَّد: مخرجات تصدير محلية، خارج Git ويجوز حذفها.
