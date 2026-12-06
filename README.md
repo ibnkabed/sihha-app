@@ -4,6 +4,10 @@
 
 No AI model, no account, no cloud: everything stays on your phone. The app speaks English or Arabic, following the phone's language.
 
+[![Watch the Sihha demo](docs/demo.gif)](https://youtu.be/kx0rfmsVwtg)
+
+**[Watch the full video with sound on YouTube](https://youtu.be/kx0rfmsVwtg)** (Arabic narration).
+
 ## What it does
 
 - **Results:** add each value from a lab report with its unit and your lab's own range. The app flags what is low or high, shows how it changed since last time, and draws its history against the range.
