@@ -4,9 +4,9 @@
 
 No AI model, no account, no cloud: everything stays on your phone. The app speaks English or Arabic, following the phone's language.
 
-[![Watch the Sihha demo](docs/demo.gif)](https://youtu.be/kx0rfmsVwtg)
+[![Watch the Sihha demo](docs/demo.gif)](https://youtu.be/KiME41uc6Uo)
 
-**[Watch the full video with sound on YouTube](https://youtu.be/kx0rfmsVwtg)** (Arabic narration).
+**[Watch the full video on YouTube](https://youtu.be/KiME41uc6Uo)**.
 
 ## What it does
 
