@@ -1,4 +1,4 @@
-# Sihha (no AI model): builds the unsigned iPhone IPA (for Sideloadly). A pushed tag v* attaches it to a Release.
+# Sihha (no AI model): builds the unsigned iPhone IPA (installed with Downloadal). A pushed tag v* attaches it to a Release.
 name: Build Sihha
 
 on:

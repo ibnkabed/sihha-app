@@ -22,11 +22,16 @@ Sihha does not diagnose or recommend treatment. Medical decisions stay with your
 
 ## Install
 
-**iPhone:**
+**iPhone (from a Windows PC):**
 
-1. Download `Sihha-unsigned.ipa` from this repository's latest release.
-2. Install it with [Sideloadly](https://sideloadly.io) and an Apple ID. It needs iOS 17 or later.
-3. Reading Apple Health needs the HealthKit entitlement in the signature. Without it, the Data tab says access was not granted and still accepts a file.
+1. Download [Downloadal.exe](https://github.com/ibnkabed/sihha-app/releases/latest/download/Downloadal.exe), the free tool for **installing iOS apps from Windows**. It needs Apple Devices (or iTunes) from the Microsoft Store. Windows SmartScreen may warn that it is unsigned: choose **More info**, then **Run anyway**.
+2. Connect the iPhone by cable and unlock it, open Downloadal, type your Apple Account (a free one is enough) and press **Install** beside Sihha. Downloadal downloads `Sihha-unsigned.ipa` from this repository's latest release, checks its SHA-256, signs it with your account and installs it. It needs iOS 17 or later.
+3. The first time, on the iPhone: turn on Developer Mode (Settings › Privacy & Security), then trust your account (Settings › General › VPN & Device Management).
+4. Reading Apple Health needs the HealthKit entitlement in the signature. Without it, the Data tab says access was not granted and still accepts a file.
+
+With a free Apple Account an installed app runs for 7 days. Downloadal renews it by itself while it runs and the iPhone is on the same Wi-Fi (or the cable). Your password goes to Apple only, and is kept in Windows Credential Manager only if you tick "Remember". Downloadal's source code is in [ibnkabed/locational-pro](https://github.com/ibnkabed/locational-pro) (`core/`, `downloadal/`).
+
+On a Mac, or to use another sideloading tool, `Sihha-unsigned.ipa` stays in the release.
 
 **Android:** download `Sihha.apk` from the same release and open it on the phone (allow installing from your browser or file manager once). Watch data comes from the HUAWEI Health app on HUAWEI phones.
 
