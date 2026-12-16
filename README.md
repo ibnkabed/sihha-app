@@ -2,6 +2,8 @@
 
 **Your lab results, medications and watch data in one private place, ready for your next doctor visit.**
 
+**📲 On HUAWEI AppGallery:** [Sihha on AppGallery](https://appgallery.huawei.com/app/C120017933), or open the store and search for: Sihha. Install it straight from the store, no other download needed.
+
 No AI model, no account, no cloud: everything stays on your phone. The app speaks English or Arabic, following the phone's language.
 
 [![Watch the Sihha demo](docs/demo.gif)](https://youtu.be/EXoTqlLED1A)
@@ -33,7 +35,7 @@ With a free Apple Account an installed app runs for 7 days. Downloadal renews it
 
 On a Mac, or to use another sideloading tool, `Sihha-unsigned.ipa` stays in the release.
 
-**Android:** download `Sihha.apk` from the same release and open it on the phone (allow installing from your browser or file manager once). Watch data comes from the HUAWEI Health app on HUAWEI phones.
+**Android:** install it straight from [HUAWEI AppGallery](https://appgallery.huawei.com/app/C120017933) (or search the store for Sihha). Without AppGallery, download `Sihha.apk` from the same release and open it on the phone (allow installing from your browser or file manager once). Watch data comes from the HUAWEI Health app on HUAWEI phones.
 
 ## Build it yourself
 
