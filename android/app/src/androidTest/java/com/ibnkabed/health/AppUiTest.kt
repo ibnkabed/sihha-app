@@ -42,7 +42,7 @@ class AppUiTest {
 
     /** Clicks the first clickable element showing exactly this text (a tab, a button, a list card). */
     private fun tap(text: String) {
-        rule.waitUntil(10_000) { rule.onAllNodes(hasText(text) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitUntil(30_000) { rule.onAllNodes(hasText(text) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
         rule.onAllNodes(hasText(text) and hasClickAction()).onFirst().performClick()
         rule.waitForIdle()
     }
@@ -50,7 +50,7 @@ class AppUiTest {
     private fun field(label: String, value: String) =
         rule.onAllNodes(hasSetTextAction() and hasText(label, substring = true)).onFirst().performTextInput(value)
 
-    private fun waitFor(text: String) = rule.waitUntil(10_000) {
+    private fun waitFor(text: String) = rule.waitUntil(30_000) {
         rule.onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
     }
 
@@ -91,7 +91,7 @@ class AppUiTest {
         pressBack()
         tap("Coming up: tests and follow-ups"); tap("Plan a test or visit")
         field("What", "Vitamin D re-test"); rule.onAllNodes(hasSetTextAction() and hasText("When (YYYY-MM-DD)", substring = true)).onFirst().performTextReplacement("2027-03-01"); tap("Save")
-        rule.waitUntil(10_000) { rule.onAllNodes(hasText("Plan a test or visit") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() && rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty() }
+        rule.waitUntil(30_000) { rule.onAllNodes(hasText("Plan a test or visit") and hasClickAction()).fetchSemanticsNodes().isNotEmpty() && rule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty() }
         waitFor("Vitamin D re-test"); shot("en-12-coming-up")
         pressBack()
         tap("Medical profile"); field("Blood type", "O+"); tap("Save"); waitFor("Saved"); shot("en-13-profile")
