@@ -27,7 +27,7 @@ Sihha does not diagnose or recommend treatment. Medical decisions stay with your
 **iPhone (from a Windows PC):**
 
 1. Download [Downloadal.exe](https://github.com/ibnkabed/sihha-app/releases/latest/download/Downloadal.exe), the free tool for **installing iOS apps from Windows**. It needs Apple Devices (or iTunes) from the Microsoft Store. Windows SmartScreen may warn that it is unsigned: choose **More info**, then **Run anyway**.
-2. Connect the iPhone by cable and unlock it, open Downloadal, type your Apple Account (a free one is enough) and press **Install** beside Sihha. Downloadal downloads `Sihha-unsigned.ipa` from this repository's latest release, checks its SHA-256, signs it with your account and installs it. It needs iOS 17 or later.
+2. Download [`Sihha-unsigned.ipa`](https://github.com/ibnkabed/sihha-app/releases/latest/download/Sihha-unsigned.ipa): Downloadal picks it up from your Downloads folder by itself. Connect the iPhone by cable and unlock it, type your Apple Account in Downloadal (a free one is enough) and press **Install** beside Sihha. Downloadal signs it with your account and installs it. It needs iOS 17 or later.
 3. The first time, on the iPhone: turn on Developer Mode (Settings › Privacy & Security), then trust your account (Settings › General › VPN & Device Management).
 4. Reading Apple Health needs the HealthKit entitlement in the signature. Without it, the Data tab says access was not granted and still accepts a file.
 
