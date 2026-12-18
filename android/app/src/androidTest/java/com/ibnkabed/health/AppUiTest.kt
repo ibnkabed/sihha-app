@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -43,7 +44,12 @@ class AppUiTest {
     /** Clicks the first clickable element showing exactly this text (a tab, a button, a list card). */
     private fun tap(text: String) {
         rule.waitUntil(30_000) { rule.onAllNodes(hasText(text) and hasClickAction()).fetchSemanticsNodes().isNotEmpty() }
-        rule.onAllNodes(hasText(text) and hasClickAction()).onFirst().performClick()
+        val node = rule.onAllNodes(hasText(text) and hasClickAction()).onFirst()
+        // The keyboard shrinks a form after typing, so a Save button below the fields can leave the screen:
+        // bring it into view first (tabs have no scroll parent, hence runCatching).
+        runCatching { node.performScrollTo() }
+        rule.waitForIdle()
+        node.performClick()
         rule.waitForIdle()
     }
 
