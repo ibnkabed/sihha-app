@@ -6,7 +6,7 @@ plugins {
 }
 
 // The HUAWEI AppGallery build: no AI model and no Google services.
-// The AppGallery release key lives in a local signing folder outside this repository (never in Git).
+// The release key lives in a local signing folder outside this repository (never in Git).
 val sign = Properties().apply {
     val f = rootProject.file("../../../../signing/keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
