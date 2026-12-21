@@ -4,3 +4,4 @@ ios/build/
 .DS_Store
 /backups/
 /exports/
+/cloud-artifacts/
