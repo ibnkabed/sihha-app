@@ -2,13 +2,21 @@
 
 **Your lab results, medications and watch data in one private place, ready for your next doctor visit.**
 
-**📲 On HUAWEI AppGallery:** [Sihha on AppGallery](https://appgallery.huawei.com/app/C120017933), or open the store and search for: Sihha. Install it straight from the store, no other download needed.
-
-No AI model, no account, no cloud: everything stays on your phone. The app speaks English or Arabic, following the phone's language.
-
 [![Watch the Sihha demo](docs/demo.gif)](https://youtu.be/EXoTqlLED1A)
 
 **[Watch the full video on YouTube](https://youtu.be/EXoTqlLED1A)**.
+
+<p align="center">
+  <a href="#install"><img src="https://img.shields.io/badge/iPhone-how%20to%20install-111111?style=for-the-badge&logo=apple&logoColor=white" alt="Install on iPhone"></a>
+  &nbsp;
+  <a href="https://appgallery.huawei.com/app/C120017933"><img src="https://img.shields.io/badge/Android-HUAWEI%20AppGallery-C7000B?style=for-the-badge&logo=huawei&logoColor=white" alt="Sihha on HUAWEI AppGallery"></a>
+  &nbsp;
+  <a href="https://github.com/ibnkabed/sihha-app/releases/latest/download/Sihha.apk"><img src="https://img.shields.io/badge/Android-download%20Sihha.apk-2e7d32?style=for-the-badge&logo=android&logoColor=white" alt="Download Sihha.apk for Android"></a>
+</p>
+
+**📲 On HUAWEI AppGallery:** [Sihha on AppGallery](https://appgallery.huawei.com/app/C120017933), or open the store and search for: Sihha. Install it straight from the store, no other download needed.
+
+No AI model, no account, no cloud: everything stays on your phone. The app speaks English or Arabic, following the phone's language.
 
 ## What it does
 
