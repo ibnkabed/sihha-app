@@ -3,6 +3,7 @@ package com.ibnkabed.health
 import android.app.LocaleManager
 import android.graphics.Bitmap
 import android.os.LocaleList
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -47,8 +48,16 @@ class AppUiTest {
         val node = rule.onAllNodes(hasText(text) and hasClickAction()).onFirst()
         // The keyboard shrinks a form after typing, so a Save button below the fields can leave the screen:
         // bring it into view first (tabs have no scroll parent, hence runCatching).
-        runCatching { node.performScrollTo() }
-        rule.waitForIdle()
+        // The keyboard may still be sliding in, which moves the button under the click, so wait until it stands still.
+        var last: Rect? = null
+        for (i in 1..15) {
+            runCatching { node.performScrollTo() }
+            rule.waitForIdle()
+            val now = node.fetchSemanticsNode().boundsInRoot
+            if (now == last) break
+            last = now
+            Thread.sleep(400)
+        }
         node.performClick()
         rule.waitForIdle()
     }
