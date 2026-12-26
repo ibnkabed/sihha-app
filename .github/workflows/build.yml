@@ -18,6 +18,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Number this build (CFBundleVersion = Info.plist base + minutes since 2026)
+        # Never lowered, never reused, whichever service or workflow builds it. The visible version is raised by hand.
+        run: python3 ci/version_guard.py number ios/Sihha/Info.plist
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
@@ -47,6 +51,7 @@ jobs:
           test -d "$app_path"
           mkdir -p artifact/Payload
           ditto "$app_path" "artifact/Payload/Sihha.app"
+          python3 ci/version_guard.py verify "artifact/Payload/Sihha.app/Info.plist" iPhone
           cd artifact
           /usr/bin/zip -qry Sihha-unsigned.ipa Payload
           shasum -a 256 Sihha-unsigned.ipa > Sihha-unsigned.ipa.sha256
@@ -68,12 +73,20 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check the tag against the versions and the last Release
+        run: python3 ci/version_guard.py release "${{ github.ref_name }}"
+
       - uses: actions/download-artifact@v4
         with:
           path: artifact
           merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
+          overwrite_files: false      # a published file is never replaced
           files: |
             artifact/Sihha-unsigned.ipa
             artifact/Sihha-unsigned.ipa.sha256
