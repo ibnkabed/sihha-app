@@ -10,6 +10,7 @@ final class HealthData: ObservableObject {
     @Published private(set) var profile = MedicalProfile()
     @Published private(set) var cache: [Metric: [DayValue]] = [:]
     @Published private(set) var syncedAt = ""
+    @Published private(set) var goals = Goals()
 
     private let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     private var healthFile: URL { folder.appendingPathComponent("health.json") }
@@ -35,9 +36,29 @@ final class HealthData: ObservableObject {
         var profile = MedicalProfile()
         var cache: [String: [DayValue]] = [:]
         var syncedAt = ""
+        var goals = Goals()
+
+        init(upcoming: [Upcoming], profile: MedicalProfile, cache: [String: [DayValue]], syncedAt: String, goals: Goals) {
+            self.upcoming = upcoming; self.profile = profile; self.cache = cache; self.syncedAt = syncedAt; self.goals = goals
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            upcoming = (try? c.decode([Upcoming].self, forKey: .upcoming)) ?? []
+            profile = (try? c.decode(MedicalProfile.self, forKey: .profile)) ?? MedicalProfile()
+            cache = (try? c.decode([String: [DayValue]].self, forKey: .cache)) ?? [:]
+            syncedAt = (try? c.decode(String.self, forKey: .syncedAt)) ?? ""
+            goals = (try? c.decode(Goals.self, forKey: .goals)) ?? Goals()
+        }
     }
 
-    init() { load() }
+    init() {
+        load()
+        #if DEBUG
+        // the UI tests have no watch: they bring its days as text
+        if let text = ProcessInfo.processInfo.environment["SIHHA_WATCH"] { _ = try? importText(text) }
+        #endif
+    }
 
     // MARK: results and medications
 
@@ -69,7 +90,7 @@ final class HealthData: ObservableObject {
     func remove(_ m: Med) { meds.removeAll { $0.id == m.id }; saveHealth() }
 
     func clear() {
-        results = []; meds = []; upcoming = []; profile = MedicalProfile(); cache = [:]; syncedAt = ""
+        results = []; meds = []; upcoming = []; profile = MedicalProfile(); cache = [:]; syncedAt = ""; goals = Goals()
         saveHealth(); saveWellness()
     }
 
@@ -94,10 +115,15 @@ final class HealthData: ObservableObject {
         saveWellness()
     }
     func remove(_ u: Upcoming) { upcoming.removeAll { $0.id == u.id }; saveWellness() }
+    func setGoals(_ g: Goals) { goals = g; saveWellness() }
     func setProfile(_ p: MedicalProfile) { profile = p; saveWellness() }
 
     func putSeries(_ data: [Metric: [DayValue]], stamp: String) {
-        cache.merge(data) { _, new in new }
+        for (m, list) in data {
+            var byDay = Dictionary((cache[m] ?? []).map { ($0.date, $0) }, uniquingKeysWith: { _, new in new })
+            for d in list { byDay[d.date] = d }          // older days stay, so the months add up
+            cache[m] = byDay.values.sorted { $0.date < $1.date }
+        }
         syncedAt = stamp
         saveWellness()
     }
@@ -126,13 +152,7 @@ final class HealthData: ObservableObject {
                 out[m, default: []].append(DayValue(date: p[1], value: v))
             }
         }
-        var merged: [Metric: [DayValue]] = [:]
-        for (m, list) in out {
-            var byDay: [String: DayValue] = [:]
-            for d in (cache[m] ?? []) + list { byDay[d.date] = d }
-            merged[m] = byDay.values.sorted { $0.date < $1.date }
-        }
-        putSeries(merged, stamp: tr("file ", "ملف ") + Day.today)
+        putSeries(out, stamp: tr("file ", "ملف ") + Day.today)
         return out.values.reduce(0) { $0 + $1.count }
     }
 
@@ -150,6 +170,7 @@ final class HealthData: ObservableObject {
             for (k, v) in file.cache { if let m = Metric(rawValue: k) { c[m] = v } }
             cache = c
             syncedAt = file.syncedAt
+            goals = file.goals
         }
     }
 
@@ -160,43 +181,37 @@ final class HealthData: ObservableObject {
     private func saveWellness() {
         var c: [String: [DayValue]] = [:]
         for (m, v) in cache { c[m.rawValue] = v }
-        let file = WellnessFile(upcoming: upcoming, profile: profile, cache: c, syncedAt: syncedAt)
+        let file = WellnessFile(upcoming: upcoming, profile: profile, cache: c, syncedAt: syncedAt, goals: goals)
         try? JSONEncoder().encode(file).write(to: wellnessFile, options: .atomic)
     }
 }
 
+struct SummaryPart {
+    let title: String
+    let lines: [String]
+}
+
 /// The visit summary without any model: what is out of range, what moved, what is taken, and the profile.
 @MainActor
+func summaryParts(_ data: HealthData) -> [SummaryPart] {
+    let series = data.series(), p = data.profile
+    func part(_ title: String, _ lines: [String]) -> SummaryPart { SummaryPart(title: title, lines: lines.isEmpty ? [tr("Nothing", "لا شيء")] : lines) }
+    var parts = [
+        part(tr("Out of range (latest)", "خارج المدى (آخر قيمة)"), series.filter { $0.latest.level == .low || $0.latest.level == .high }
+            .map { "\($0.name): \(fmt($0.latest.value)) \($0.latest.unit) (\(rangeText($0.latest))) — \($0.latest.date)" }),
+        part(tr("Changed 10% or more since last time", "تغيّر 10% أو أكثر منذ المرة السابقة"), series.compactMap { t in
+            guard let before = t.previous, let c = t.change, abs(c) >= 10 else { return nil }
+            return "\(t.name): \(fmt(before.value)) → \(fmt(t.latest.value)) \(t.latest.unit) (\(signed(c))%)"
+        }),
+        part(tr("Taking now", "أتناوله الآن"), data.meds.filter(\.active).map { m in [m.name + (m.dose.isEmpty ? "" : " " + m.dose), m.schedule].filter { !$0.isEmpty }.joined(separator: " — ") }),
+    ]
+    let profile = [(tr("Blood type", "فصيلة الدم"), p.bloodType), (tr("Conditions", "الحالات المرضية"), p.conditions), (tr("Allergies", "الحساسية"), p.allergies)]
+        .filter { !$0.1.trimmingCharacters(in: .whitespaces).isEmpty }.map { "\($0.0): \($0.1)" }
+    if !profile.isEmpty { parts.append(SummaryPart(title: tr("Medical profile", "الملف الطبي"), lines: profile)) }
+    return parts
+}
+
+@MainActor
 func ruleSummary(_ data: HealthData) -> String {
-    let series = data.series()
-    let out = series.filter { $0.latest.level == .low || $0.latest.level == .high }
-    let moved = series.filter { ($0.change.map { abs($0) >= 10 }) ?? false }
-    let meds = data.meds.filter(\.active)
-    let none = "• " + tr("Nothing", "لا شيء")
-    var lines: [String] = [tr("Out of range (latest)", "خارج المدى (آخر قيمة)")]
-    if out.isEmpty { lines.append(none) }
-    for t in out { lines.append("• \(t.name): \(fmt(t.latest.value)) \(t.latest.unit) (\(rangeText(t.latest))) — \(t.latest.date)") }
-    lines.append("")
-    lines.append(tr("Changed 10% or more since last time", "تغيّر 10% أو أكثر منذ المرة السابقة"))
-    if moved.isEmpty { lines.append(none) }
-    for t in moved {
-        if let p = t.previous, let c = t.change {
-            lines.append("• \(t.name): \(fmt(p.value)) → \(fmt(t.latest.value)) \(t.latest.unit) (\(signed(c))%)")
-        }
-    }
-    lines.append("")
-    lines.append(tr("Taking now", "أتناوله الآن"))
-    if meds.isEmpty { lines.append(none) }
-    for m in meds { lines.append("• \(m.name) \(m.dose) — \(m.schedule)") }
-    let p = data.profile
-    let profile: [(String, String)] = [
-        (tr("Blood type", "فصيلة الدم"), p.bloodType), (tr("Conditions", "الحالات المرضية"), p.conditions),
-        (tr("Allergies", "الحساسية"), p.allergies),
-    ].filter { !$0.1.trimmingCharacters(in: .whitespaces).isEmpty }
-    if !profile.isEmpty {
-        lines.append("")
-        lines.append(tr("Medical profile", "الملف الطبي"))
-        for (k, v) in profile { lines.append("• \(k): \(v)") }
-    }
-    return lines.joined(separator: "\n")
+    summaryParts(data).map { p in ([p.title] + p.lines.map { "• " + $0 }).joined(separator: "\n") }.joined(separator: "\n\n")
 }

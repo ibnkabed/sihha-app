@@ -2,81 +2,79 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct MoreView: View {
+    @EnvironmentObject private var way: Way
+
     var body: some View {
-        List {
-            NavigationLink { VisitView() } label: {
-                Label(tr("Reports and doctor visit", "التقارير وزيارة الطبيب"), systemImage: "doc.text.fill")
+        ScrollView {
+            Rows {
+                NavigationLink { VisitView() } label: { RowLine(symbol: "doc.text.fill", title: tr("Summary for your doctor", "ملخص لطبيبك"), text: tr("Out of range, changes, meds and profile", "ما خرج عن المدى وما تغيّر والأدوية والملف"), first: true) }
+                NavigationLink { ProfileView() } label: { RowLine(symbol: "person.text.rectangle.fill", title: tr("Medical profile", "الملف الطبي"), text: tr("Blood type, conditions, allergies, doctors", "فصيلة الدم والحالات والحساسية والأطباء")) }
+                NavigationLink { GoalsView() } label: { RowLine(symbol: "target", title: tr("My goals", "أهدافي"), text: tr("Steps, sleep and exercise a day", "الخطوات والنوم والتمارين في اليوم")) }
+                NavigationLink { AboutView() } label: { RowLine(symbol: "info.circle.fill", title: tr("About and data", "عن التطبيق والبيانات"), text: tr("Export, import, delete", "التصدير والاستيراد والحذف")) }
             }
-            NavigationLink { UpcomingView() } label: {
-                Label(tr("Coming up: tests and follow-ups", "القادم: الفحوصات والمتابعات"), systemImage: "calendar")
-            }
-            NavigationLink { ProfileView() } label: {
-                Label(tr("Medical profile", "الملف الطبي"), systemImage: "person.text.rectangle.fill")
-            }
-            NavigationLink { AboutView() } label: {
-                Label(tr("About and data", "عن التطبيق والبيانات"), systemImage: "info.circle.fill")
-            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 16)
         }
+        .background(Look.page)
         .navigationTitle(tr("More", "المزيد"))
+        .navigationDestination(isPresented: $way.visit) { VisitView() }
     }
 }
 
+/// The daily goals behind the rings.
+struct GoalsView: View {
+    @EnvironmentObject private var data: HealthData
+
+    var body: some View {
+        Form {
+            Section {
+                line(.steps, \.steps, 1000...30_000, 500)
+                line(.sleep, \.sleep, 4...12, 0.5)
+                line(.exercise, \.exercise, 5...180, 5)
+            } footer: {
+                Text(tr("A ring closes when the day reaches its goal. The other measures are compared with your own usual, not with a medical limit.",
+                        "تكتمل الحلقة حين يبلغ اليوم هدفه. وتُقارن بقية المقاييس بمعتادك أنت، لا بحد طبي."))
+            }
+            .listRowBackground(Look.card)
+        }
+        .flat()
+        .navigationTitle(tr("My goals", "أهدافي")).navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func line(_ m: Metric, _ key: WritableKeyPath<Goals, Double>, _ range: ClosedRange<Double>, _ step: Double) -> some View {
+        Stepper(value: Binding(get: { data.goals[keyPath: key] }, set: { var g = data.goals; g[keyPath: key] = $0; data.setGoals(g) }), in: range, step: step) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(m.label).font(.body.weight(.semibold))
+                Text("\(m.format(data.goals[keyPath: key])) \(m.unitText)").foregroundStyle(Look.dim).monospacedDigit()
+            }
+        }
+        .accessibilityIdentifier("goal-\(m.rawValue)")
+    }
+}
+
+/// The summary for a doctor, large enough to read from the phone.
 struct VisitView: View {
     @EnvironmentObject private var data: HealthData
 
     var body: some View {
-        let summary = ruleSummary(data)
+        let parts = summaryParts(data)
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(tr("Built from your own records. Share it or show it on your phone.",
-                        "من سجلّك أنت. شاركه أو اعرضه من جوالك.")).foregroundStyle(.secondary)
-                Text(summary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding()
-                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+            VStack(alignment: .leading, spacing: 10) {
+                Text(tr("From your own records, by plain rules. Show it or share it.", "من سجلّك أنت، بقواعد واضحة. اعرضه أو شاركه.")).font(.subheadline).foregroundStyle(Look.dim)
+                ForEach(parts, id: \.title) { p in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(p.title).font(.headline).foregroundStyle(Look.accent)
+                        ForEach(p.lines, id: \.self) { Text($0).frame(maxWidth: .infinity, alignment: .leading) }
+                    }
                     .textSelection(.enabled)
-                ShareLink(item: summary) { Label(tr("Share", "مشاركة"), systemImage: "square.and.arrow.up") }
-                    .buttonStyle(.bordered)
-            }
-            .padding()
-        }
-        .background(Color(.systemGroupedBackground))
-        .navigationTitle(tr("For your next doctor visit", "لزيارتك القادمة للطبيب"))
-    }
-}
-
-struct UpcomingView: View {
-    @EnvironmentObject private var data: HealthData
-    @State private var adding = false
-
-    var body: some View {
-        let items = data.upcoming.sorted { ($0.done ? 1 : 0, $0.due) < ($1.done ? 1 : 0, $1.due) }
-        List {
-            ForEach(items) { u in
-                HStack {
-                    Button {
-                        var c = u; c.done.toggle(); data.update(c)
-                    } label: {
-                        Image(systemName: u.done ? "checkmark.circle.fill" : "circle").foregroundStyle(brandGreen)
-                    }
-                    .buttonStyle(.plain)
-                    VStack(alignment: .leading) {
-                        Text(u.title).font(.headline)
-                        Text(u.due + (u.note.isEmpty ? "" : " · \(u.note)")).font(.caption)
-                            .foregroundStyle(!u.done && u.due < Day.today ? brandRed : .secondary)
-                    }
+                    .card()
                 }
-                .swipeActions { Button(tr("Delete", "حذف"), role: .destructive) { data.remove(u) } }
+                ShareLink(item: ruleSummary(data)) { Label(tr("Share", "مشاركة"), systemImage: "square.and.arrow.up") }.buttonStyle(MainButton())
             }
+            .padding(.horizontal, 16).padding(.bottom, 20)
         }
-        .overlay {
-            if items.isEmpty { ContentUnavailableView(tr("No follow-up planned.", "لا متابعة مخطّطة."), systemImage: "calendar") }
-        }
-        .navigationTitle(tr("Coming up", "القادم"))
-        .toolbar {
-            Button { adding = true } label: { Label(tr("Plan a test or visit", "خطّط فحصًا أو زيارة"), systemImage: "plus") }
-        }
-        .sheet(isPresented: $adding) { AddUpcomingView() }
+        .background(Look.page)
+        .navigationTitle(tr("Summary for your doctor", "ملخص لطبيبك")).navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -94,6 +92,7 @@ struct AddUpcomingView: View {
                 DatePicker(tr("When", "متى"), selection: $due, displayedComponents: .date)
                 TextField(tr("Note", "ملاحظة"), text: $note)
             }
+            .flat()
             .navigationTitle(tr("Plan", "خطّط"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -119,6 +118,7 @@ struct ProfileView: View {
 
     var body: some View {
         Form {
+            Group {
             Section {
                 TextField(tr("Blood type", "فصيلة الدم"), text: $p.bloodType)
             } footer: {
@@ -129,8 +129,11 @@ struct ProfileView: View {
             Section(tr("Doctors and clinics", "الأطباء والعيادات")) { TextField("", text: $p.doctors, axis: .vertical).lineLimit(2...6) }
             Section(tr("Notes", "ملاحظات")) { TextField("", text: $p.notes, axis: .vertical).lineLimit(3...8) }
             Button(saved ? tr("Saved", "حُفظ") : tr("Save", "حفظ")) { data.setProfile(p); saved = true }
+            }
+            .listRowBackground(Look.card)
         }
-        .navigationTitle(tr("Medical profile", "الملف الطبي"))
+        .flat()
+        .navigationTitle(tr("Medical profile", "الملف الطبي")).navigationBarTitleDisplayMode(.inline)
         .onAppear { if !loaded { p = data.profile; loaded = true } }
         .onChange(of: p) { saved = false }
     }
@@ -178,11 +181,12 @@ struct AboutView: View {
             }
             Section {
                 Link(tr("Source code on GitHub", "الكود المصدري على GitHub"), destination: URL(string: "https://github.com/ibnkabed/sihha-app")!)
-                Text("Copyright (c) 2026 IbnKabed").font(.caption).foregroundStyle(.secondary)
+                Text("Sihha \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") · Copyright (c) 2026 IbnKabed").font(.caption).foregroundStyle(Look.dim)
                     .environment(\.layoutDirection, .leftToRight)
             }
         }
-        .navigationTitle(tr("About and data", "عن التطبيق والبيانات"))
+        .flat()
+        .navigationTitle(tr("About and data", "عن التطبيق والبيانات")).navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
             do {
                 let url = try result.get()
@@ -194,7 +198,7 @@ struct AboutView: View {
                 status = error.localizedDescription
             }
         }
-        .confirmationDialog(tr("Delete all results and medications from this phone?", "حذف كل النتائج والأدوية من هذا الجوال؟"),
+        .confirmationDialog(tr("Delete everything Sihha keeps on this phone?", "حذف كل بياناتك من هذا الجوال؟"),
                             isPresented: $confirm, titleVisibility: .visible) {
             Button(tr("Delete", "حذف"), role: .destructive) { data.clear() }
         }

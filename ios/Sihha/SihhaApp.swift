@@ -9,145 +9,146 @@ struct SihhaApp: App {
             RootView()
                 .environmentObject(data)
                 .environment(\.layoutDirection, Lang.isArabic ? .rightToLeft : .leftToRight)
-                .tint(brandGreen)
+                .tint(Look.accent)
+                .foregroundStyle(Look.ink)
         }
     }
 }
 
-enum AppTab: Hashable { case home, results, data, meds, more }
+enum AppTab: Hashable { case today, data, results, meds, more }
+
+/// Where the app stands: any page can send the user to another one.
+@MainActor
+final class Way: ObservableObject {
+    @Published var tab: AppTab = .today
+    @Published var metric: Metric = .steps
+    @Published var results: ResultsView.Part?
+    @Published var visit = false
+}
 
 struct RootView: View {
-    @State private var tab: AppTab = .home
+    @StateObject private var way = Way()
 
     var body: some View {
-        TabView(selection: $tab) {
-            NavigationStack { HomeView(tab: $tab) }
-                .tabItem { Label(tr("Home", "الرئيسية"), systemImage: "house.fill") }.tag(AppTab.home)
-            NavigationStack { ResultsView() }
-                .tabItem { Label(tr("Results", "التحاليل"), systemImage: "testtube.2") }.tag(AppTab.results)
-            NavigationStack { DataView() }
-                .tabItem { Label(tr("Data", "البيانات"), systemImage: "waveform.path.ecg") }.tag(AppTab.data)
-            NavigationStack { MedsView() }
-                .tabItem { Label(tr("Meds", "الأدوية"), systemImage: "pills.fill") }.tag(AppTab.meds)
-            NavigationStack { MoreView() }
-                .tabItem { Label(tr("More", "المزيد"), systemImage: "line.3.horizontal") }.tag(AppTab.more)
+        TabView(selection: $way.tab) {
+            page(TodayView(), tr("Today", "اليوم"), "heart.text.square.fill", .today)
+            page(DataView(), tr("Data", "البيانات"), "chart.xyaxis.line", .data)
+            page(ResultsView(), tr("Results", "التحاليل"), "testtube.2", .results)
+            page(MedsView(), tr("Meds", "الأدوية"), "pills.fill", .meds)
+            page(MoreView(), tr("More", "المزيد"), "ellipsis.circle.fill", .more)
         }
+        .environmentObject(way)
+    }
+
+    private func page(_ view: some View, _ title: String, _ symbol: String, _ tab: AppTab) -> some View {
+        NavigationStack { view.background(Look.page) }
+            .toolbarBackground(Look.card, for: .tabBar)
+            .toolbarBackground(.visible, for: .tabBar)
+            .tabItem { Label(title, systemImage: symbol) }.tag(tab)
     }
 }
 
-/// A section heading with an optional link on the far side.
-struct SectionHeader: View {
-    let title: String
-    var action: String?
-    var onAction: () -> Void = {}
+// MARK: - Today
 
-    var body: some View {
-        HStack {
-            Text(title).font(.title3.bold())
-            Spacer()
-            if let action { Button(action, action: onAction).font(.subheadline) }
-        }
-        .padding(.top, 8)
-    }
-}
-
-struct CardBox<Content: View>: View {
-    @ViewBuilder let content: Content
-    var body: some View {
-        content
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-    }
-}
-
-// MARK: - Home
-
-struct HomeView: View {
+struct TodayView: View {
     @EnvironmentObject private var data: HealthData
-    @Binding var tab: AppTab
+    @EnvironmentObject private var way: Way
 
     var body: some View {
         let series = data.series()
-        let flagged = series.filter { $0.latest.level == .low || $0.latest.level == .high }
-        let shown = [Metric.steps, .sleep, .restingHeart, .exercise].filter { !(data.cache[$0] ?? []).isEmpty }
-        let due = data.upcoming.filter { !$0.done }.sorted { $0.due < $1.due }.prefix(3)
-        let meds = data.meds.filter(\.active)
+        let outside = series.filter { $0.latest.level == .low || $0.latest.level == .high }
+        let shown = Metric.allCases.filter { weekMeans(data.cache[$0] ?? []).0 != nil }
+        let due = data.upcoming.filter { !$0.done }.sorted { $0.due < $1.due }
+        let taking = data.meds.filter(\.active)
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(tr("The latest from every section", "أحدث ما في الأقسام")).foregroundStyle(.secondary)
-
-                SectionHeader(title: tr("This week", "بيانات الأسبوع"), action: tr("All data", "كل البيانات")) { tab = .data }
+            VStack(alignment: .leading, spacing: 10) {
+                heading(tr("Your week", "أسبوعك"), tr("the last 7 days", "آخر 7 أيام"))
                 if shown.isEmpty {
-                    Button { tab = .data } label: {
-                        CardBox { Text(tr("Connect your watch data in the Data tab.", "اربط بيانات ساعتك من قسم البيانات.")) }
-                    }
-                    .buttonStyle(.plain)
+                    EmptyCard(symbol: "applewatch", title: tr("Your watch data goes here", "هنا بيانات ساعتك"),
+                              text: tr("Steps, sleep, heart rate and more, from Apple Health or a file.", "الخطوات والنوم والنبض وغيرها، من Apple Health أو من ملف."),
+                              button: tr("Bring my data", "اجلب بياناتي")) { way.tab = .data }
                 } else {
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                         ForEach(shown) { m in
-                            Button { tab = .data } label: { WeekTile(metric: m, values: data.cache[m] ?? []) }
-                                .buttonStyle(.plain)
+                            Button { way.metric = m; way.tab = .data } label: { Gauge(metric: m, values: data.cache[m] ?? [], goal: data.goals.of(m)) }
+                                .buttonStyle(.plain).accessibilityIdentifier("gauge-\(m.rawValue)")
                         }
+                    }
+                    if let note = changeFromUsual(data.cache) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(note).font(.subheadline.weight(.semibold))
+                            Text(tr("From your own data. It is not a diagnosis.", "من بياناتك أنت، وليس تشخيصًا.")).font(.caption).foregroundStyle(Look.dim)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(13)
+                        .background(Look.inner, in: RoundedRectangle(cornerRadius: 14))
                     }
                 }
 
-                SectionHeader(title: tr("Needs attention", "يحتاج انتباهك"), action: tr("All results", "كل التحاليل")) { tab = .results }
-                if flagged.isEmpty {
-                    Text(tr("No result outside its range.", "لا نتيجة خارج مداها.")).foregroundStyle(.secondary)
-                }
-                ForEach(flagged.prefix(4)) { s in
-                    NavigationLink { TestView(name: s.name) } label: { SeriesCard(series: s) }.buttonStyle(.plain)
-                }
-
-                SectionHeader(title: tr("Coming up", "القادم"), action: tr("Plan", "خطّط")) { tab = .more }
-                if due.isEmpty {
-                    Text(tr("No follow-up planned.", "لا متابعة مخطّطة.")).foregroundStyle(.secondary)
-                }
-                ForEach(Array(due)) { u in
-                    let days = Day.between(Day.today, u.due)
-                    CardBox {
-                        HStack {
-                            Image(systemName: "calendar").foregroundStyle(brandGreen)
-                            VStack(alignment: .leading) {
-                                Text(u.title).font(.headline)
-                                Text(u.due).font(.caption)
-                            }
-                            Spacer()
-                            Text(days < 0 ? tr("overdue", "متأخر") : (Lang.isArabic ? "بعد \(days) يوم" : "in \(days) d"))
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(days < 0 ? brandRed : brandGreen)
-                        }
+                if !outside.isEmpty {
+                    heading(tr("Outside your lab's range", "خارج مدى مختبرك"), counted(outside.count, "test", "tests", "تحليل واحد", "تحليلان", "تحاليل", "تحليلًا"))
+                    ForEach(outside.prefix(3)) { s in
+                        NavigationLink { TestView(name: s.name) } label: { SeriesCard(series: s) }.buttonStyle(.plain)
                     }
                 }
 
-                SectionHeader(title: tr("Taking now", "أتناوله الآن"), action: tr("Meds", "الأدوية")) { tab = .meds }
-                if meds.isEmpty { Text(tr("Nothing yet.", "لا شيء بعد.")).foregroundStyle(.secondary) }
-                ForEach(meds) { m in Text("• \(m.name) \(m.dose) — \(m.schedule)") }
+                heading(tr("Quick look", "نظرة سريعة"), "")
+                Rows {
+                    row("testtube.2", tr("Results", "التحاليل"),
+                        series.isEmpty ? tr("Add the values from your last lab report", "أضف قيم آخر تقرير")
+                            : counted(series.count, "test", "tests", "تحليل واحد", "تحليلان", "تحاليل", "تحليلًا") + (outside.isEmpty ? tr(", all in range", "، كلها ضمن المدى") : tr(", \(outside.count) outside the range", "، منها \(outside.count) خارج المدى")),
+                        true) { way.results = .all; way.tab = .results }
+                    row("calendar", tr("Coming up", "القادم"), due.first.map { "\($0.title) · \(daysAway($0.due))" } ?? tr("No test or visit planned", "لا فحص ولا زيارة مخططة")) { way.results = .next; way.tab = .results }
+                    row("pills.fill", tr("Taking now", "أتناوله الآن"),
+                        taking.isEmpty ? tr("Nothing yet", "لا شيء بعد") : taking.map(\.name).joined(separator: tr(", ", "، "))) { way.tab = .meds }
+                    row("doc.text.fill", tr("Summary for your doctor", "ملخص لطبيبك"), tr("Ready to show or share", "جاهز للعرض أو المشاركة")) { way.visit = true; way.tab = .more }
+                }
             }
-            .padding()
+            .padding(.horizontal, 16).padding(.bottom, 20)
         }
-        .background(Color(.systemGroupedBackground))
-        .navigationTitle(tr("At a glance", "نظرة سريعة"))
+        .background(Look.page)
+        .navigationTitle(tr("Sihha", "صحة"))
+    }
+
+    private func heading(_ title: String, _ small: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(title).font(.headline)
+            Text(small).font(.footnote).foregroundStyle(Look.dim)
+        }
+        .padding(.top, 10)
+    }
+
+    private func row(_ symbol: String, _ title: String, _ text: String, _ first: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) { RowLine(symbol: symbol, title: title, text: text, first: first) }.buttonStyle(.plain)
     }
 }
 
-struct WeekTile: View {
+/// A ring for the week: how near the goal, or how near the user's own usual.
+struct Gauge: View {
     let metric: Metric
     let values: [DayValue]
+    let goal: Double?
 
     var body: some View {
-        let (now, before) = weekMeans(values)
-        CardBox {
-            VStack(alignment: .leading, spacing: 4) {
-                Label(metric.label, systemImage: metric.symbol).font(.footnote).foregroundStyle(.secondary)
-                Text(now.map { metric.format($0) } ?? "—").font(.title2.bold())
-                Text(metric.unit + " · " + tr("7-day avg", "متوسط 7 أيام")).font(.caption2).foregroundStyle(.secondary)
-                if let now, let before, before != 0 {
-                    let ch = (now - before) / before * 100
-                    Text((ch >= 0 ? "▲ " : "▼ ") + String(format: "%.0f%%", abs(ch))).font(.caption).foregroundStyle(.secondary)
+        let now = weekMeans(values).0 ?? 0, base = usual(values)
+        let text = metric.format(now)
+        HStack(spacing: 9) {
+            ZStack {
+                Ring(share: goal.map { now / $0 } ?? 1, color: metric.tone(now, goal: goal, usual: base).ring)
+                Text(text).font(.system(size: text.count > 4 ? 13 : 16, weight: .bold)).monospacedDigit().minimumScaleFactor(0.7).lineLimit(1).padding(.horizontal, 7)
+            }
+            .frame(width: 62, height: 62)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(metric.label).font(.footnote.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.85)
+                Text(metric.addsUp ? tr("\(metric.unitText) a day", "\(metric.unitText) يوميًا") : metric.unitText).font(.caption2).foregroundStyle(Look.dim)
+                if let goal {
+                    Text(tr("goal ", "الهدف ") + metric.format(goal)).font(.caption2).foregroundStyle(Look.dim)
+                } else if let base {
+                    Text(tr("usual ", "المعتاد ") + metric.format(base)).font(.caption2).foregroundStyle(Look.dim)
                 }
             }
+            Spacer(minLength: 0)
         }
+        .card(9)
+        .accessibilityElement(children: .combine)
     }
 }
