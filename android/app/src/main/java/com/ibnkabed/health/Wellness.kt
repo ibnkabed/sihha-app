@@ -10,24 +10,27 @@ import java.io.File
 import java.time.LocalDate
 import java.util.UUID
 
-/** The watch sections, as on the owner's desktop Sihha («البيانات»). */
-enum class Metric(val en: String, val ar: String, val unit: String, val higherIsBetter: Boolean?) {
-    STEPS("Steps", "الخطوات", "steps", true),
-    SLEEP("Sleep", "النوم", "h", true),
-    HEART("Heart rate", "القلب", "bpm", null),
-    RESTING_HEART("Resting heart rate", "نبض الراحة", "bpm", false),
-    EXERCISE("Exercise", "التمارين", "min", true),
-    STRESS("Stress", "التوتر", "score", false),
-    OXYGEN("Blood oxygen", "الأكسجين", "%", true),
-    BREATHING("Breathing rate", "التنفس", "/min", null),
-    SKIN_TEMP("Skin temperature", "حرارة الجلد", "°C", null);
+/** The watch measures. */
+enum class Metric(val en: String, val ar: String, val unit: String, val arUnit: String) {
+    STEPS("Steps", "الخطوات", "steps", "خطوة"),
+    SLEEP("Sleep", "النوم", "h", "ساعة"),
+    HEART("Heart rate", "القلب", "bpm", "نبضة"),
+    RESTING_HEART("Resting heart rate", "نبض الراحة", "bpm", "نبضة"),
+    EXERCISE("Exercise", "التمارين", "min", "دقيقة"),
+    STRESS("Stress", "التوتر", "score", "من 100"),
+    OXYGEN("Blood oxygen", "الأكسجين", "%", "%"),
+    BREATHING("Breathing rate", "التنفس", "/min", "نفس/د"),
+    SKIN_TEMP("Skin temperature", "حرارة الجلد", "°C", "°م");
 
-    fun label(ar: Boolean) = if (ar) this.ar else en
+    val label get() = if (Lang.arabic) ar else en
+    val unitText get() = if (Lang.arabic) arUnit else unit
+    /** Bars for what adds up over a day, a line for what is measured. */
+    val addsUp get() = this == STEPS || this == SLEEP || this == EXERCISE
 }
 
 data class DayValue(val date: LocalDate, val value: Double)
 
-/** Where watch data comes from: Health Connect (contest build) or HUAWEI Health Kit (AppGallery build). */
+/** Where watch data comes from. */
 interface HealthSource {
     val name: String
     /** Metrics this source can provide at all. */
@@ -39,8 +42,6 @@ interface HealthSource {
     fun permissionContract(): ActivityResultContract<Unit, Boolean>
     /** One value per day for the last [days] days (missing days are absent). */
     suspend fun read(metric: Metric, days: Int): List<DayValue>
-    /** Writes two weeks of sample data, for a demo phone with no watch. False when the source cannot. */
-    suspend fun writeSample(): Boolean = false
 }
 
 /** Follow-ups and re-tests the user plans («القادم»). */
@@ -59,16 +60,20 @@ class Wellness(context: Context) {
     val profile = mutableStateOf(MedicalProfile())
     val cache = mutableStateOf<Map<Metric, List<DayValue>>>(emptyMap())
     val syncedAt = mutableStateOf("")
+    val goals = mutableStateOf(Goals())
 
     init { load() }
 
     fun addUpcoming(u: Upcoming) { upcoming.add(u); save() }
     fun updateUpcoming(u: Upcoming) { val i = upcoming.indexOfFirst { it.id == u.id }; if (i >= 0) upcoming[i] = u; save() }
     fun removeUpcoming(u: Upcoming) { upcoming.removeAll { it.id == u.id }; save() }
+    fun setGoals(g: Goals) { goals.value = g; save() }
+    fun clear() { upcoming.clear(); profile.value = MedicalProfile(); cache.value = emptyMap(); syncedAt.value = ""; goals.value = Goals(); save() }
     fun setProfile(p: MedicalProfile) { profile.value = p; save() }
 
     fun putSeries(data: Map<Metric, List<DayValue>>, stamp: String) {
-        cache.value = cache.value + data
+        // older days stay, so the months add up
+        cache.value = cache.value + data.mapValues { (m, v) -> (cache.value[m].orEmpty() + v).associateBy { it.date }.values.sortedBy { it.date } }
         syncedAt.value = stamp
         save()
     }
@@ -94,8 +99,7 @@ class Wellness(context: Context) {
                 runCatching { out.getOrPut(m) { mutableListOf() }.add(DayValue(LocalDate.parse(p[1]), p[2].toDouble())) }
             }
         }
-        val merged = out.mapValues { (m, v) -> ((cache.value[m] ?: emptyList()) + v).associateBy { it.date }.values.sortedBy { it.date } }
-        putSeries(merged, "file " + LocalDate.now())
+        putSeries(out, tr("file ", "ملف ") + LocalDate.now())
         return out.values.sumOf { it.size }
     }
 
@@ -111,6 +115,7 @@ class Wellness(context: Context) {
             cache.value.forEach { (m, list) -> put(m.name, JSONArray().apply { list.forEach { put(JSONObject().put("date", it.date.toString()).put("value", it.value)) } }) }
         })
         o.put("syncedAt", syncedAt.value)
+        goals.value.let { o.put("goals", JSONObject().put("steps", it.steps).put("sleep", it.sleep).put("exercise", it.exercise)) }
         val tmp = File(file.parentFile, "wellness.json.tmp")
         tmp.writeText(o.toString()); tmp.renameTo(file)
     }
@@ -136,6 +141,7 @@ class Wellness(context: Context) {
                 }.toMap()
             }
             syncedAt.value = o.optString("syncedAt")
+            o.optJSONObject("goals")?.let { goals.value = Goals(it.optDouble("steps", 10_000.0), it.optDouble("sleep", 7.0), it.optDouble("exercise", 30.0)) }
         }
     }
 }
