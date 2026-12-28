@@ -10,13 +10,16 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.After
+import org.junit.Before
 import org.junit.FixMethodOrder
 import org.junit.Rule
 import org.junit.Test
@@ -33,7 +36,11 @@ import kotlin.math.sin
 @RunWith(AndroidJUnit4::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class AppUiTest {
-    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    @get:Rule val rule = createEmptyComposeRule()
+    private lateinit var scenario: ActivityScenario<MainActivity>
+
+    @Before fun open() { scenario = ActivityScenario.launch(MainActivity::class.java) }
+    @After fun close() = scenario.close()
 
     /** On a busy machine the emulator's home screen may stop answering, and Android puts its window over the app. */
     private fun putAwaySystemErrors() {
@@ -108,7 +115,7 @@ class AppUiTest {
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         ctx.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(tag)
         Thread.sleep(1500)
-        rule.activityRule.scenario.recreate()
+        scenario.recreate()
         rule.waitForIdle()
     }
 
@@ -166,7 +173,7 @@ class AppUiTest {
         val ar = lang == "ar"; val name = "$lang-" + if (night) "dark" else "light"
         dark(night); language(lang)
         Wellness(InstrumentationRegistry.getInstrumentation().targetContext).importText(watch())
-        rule.activityRule.scenario.recreate()
+        scenario.recreate()
         waitFor(if (ar) "أسبوعك" else "Your week"); shot("$name-1-today")
         rule.onAllNodes(hasText(if (ar) "ملخص لطبيبك" else "Summary for your doctor")).onFirst().performScrollTo(); shot("$name-2-today-more")
         tap(if (ar) "الخطوات" else "Steps"); shot("$name-3-steps")
@@ -198,7 +205,7 @@ class AppUiTest {
     }
 
     private fun pressBack() {
-        rule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         rule.waitForIdle()
     }
 }

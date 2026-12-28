@@ -20,12 +20,15 @@ No AI model, no account, no cloud: everything stays on your phone. The app speak
 
 ## What it does
 
-- **Results:** add each value from a lab report with its unit and your lab's own range. The app flags what is low or high, shows how it changed since last time, and draws its history against the range.
-- **Data:** steps, sleep, heart rate, resting heart rate, exercise, blood oxygen, breathing rate and wrist temperature from Apple Health (Apple Watch and iPhone), day by day for the last 30 days. Any of them can also come from a JSON or CSV file.
+- **Today:** your week as rings, for steps, sleep, heart rate and more, each against your goal or your own usual, then what is outside your lab's range and what is coming up.
+- **Data:** each measure month by month, with a chart, the average, highest and lowest day, and a calendar that shows every day at a glance. It comes from Apple Health on iPhone and HUAWEI Health on HUAWEI phones, or from a JSON or CSV file.
+- **Goals:** set your own for steps, sleep and exercise.
+- **Results:** add each value from a lab report with its unit and your lab's own range. A bar shows where the value sits in the range, what is low or high is flagged, and a chart draws its history.
 - **Meds:** medications and supplements, with dose and schedule, and whether you take them now.
-- **Doctor visit:** a summary built by plain rules from your own records (out of range, changed 10% or more, taking now, medical profile), ready to share.
+- **Summary for your doctor:** built by plain rules from your own records (out of range, changed 10% or more, taking now, medical profile), ready to share.
 - **Coming up:** re-tests and follow-ups with their dates.
 - **Medical profile:** blood type, conditions, allergies, doctors and notes.
+- **Light and dark,** following the phone.
 - **Export and import** of all results and medications as one JSON file.
 
 Sihha does not diagnose or recommend treatment. Medical decisions stay with your doctor.
@@ -50,6 +53,10 @@ On a Mac, or to use another sideloading tool, `Sihha-unsigned.ipa` stays in the 
 [XcodeGen](https://github.com/yonaskolb/XcodeGen) with `ios/project.yml`; the app uses no third-party package. GitHub Actions builds the unsigned IPA in [`.github/workflows/build.yml`](.github/workflows/build.yml).
 
 The Android app is in [`android/`](android) (Kotlin and Jetpack Compose, Gradle). GitHub Actions builds and tests it in [`.github/workflows/android.yml`](.github/workflows/android.yml).
+
+## Privacy
+
+Everything stays on your phone. See [PRIVACY.md](PRIVACY.md).
 
 ## License
 
