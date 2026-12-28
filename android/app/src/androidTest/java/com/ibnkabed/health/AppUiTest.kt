@@ -122,7 +122,7 @@ class AppUiTest {
         dark(false); language("en")
         waitFor("Your watch data goes here"); shot("en-01-today-empty")
 
-        tap("Results"); shot("en-02-results-empty")
+        press("tab-RESULTS"); shot("en-02-results-empty")
         press("Add result")
         field("Test", "Vitamin D"); field("Value", "18"); field("Unit", "ng/mL"); field("Low limit", "30"); field("High limit", "100")
         shot("en-03-add-result")
@@ -139,20 +139,20 @@ class AppUiTest {
         field("Test", "Ferritin"); field("Value", "22"); field("Unit", "ng/mL"); field("Low limit", "30"); field("High limit", "400"); tap("Save")
         waitFor("Ferritin")
 
-        tap("Data"); waitFor("Every day in one place"); shot("en-06-data-empty")
+        press("tab-DATA"); waitFor("Every day in one place"); shot("en-06-data-empty")
 
-        tap("Meds"); shot("en-07-meds-empty")
+        press("tab-MEDS"); shot("en-07-meds-empty")
         press("Add medication or supplement")
         field("Name", "Vitamin D3"); field("Dose", "50000 IU"); field("When", "weekly")
         shot("en-08-add-med"); tap("Save")
         waitFor("Vitamin D3"); press("taking"); waitFor("Stopped"); press("taking"); waitFor("Taking now"); shot("en-09-meds")
 
-        tap("Results"); tap("Coming up"); shot("en-10-coming-up-empty")
+        press("tab-RESULTS"); tap("Coming up"); shot("en-10-coming-up-empty")
         press("Plan a test or visit")
         field("What", "Vitamin D re-test"); press("date"); waitFor("Choose"); shot("en-11-date"); tap("Choose"); tap("Save")
         waitFor("Vitamin D re-test"); shot("en-12-coming-up")
 
-        tap("More"); shot("en-13-more")
+        press("tab-MORE"); shot("en-13-more")
         tap("Medical profile"); field("Blood type", "O+"); tap("Save"); waitFor("Saved"); shot("en-14-profile")
         pressBack()
         tap("My goals"); press("less-STEPS"); press("less-STEPS"); waitFor("9,000 steps"); shot("en-15-goals")
@@ -172,11 +172,11 @@ class AppUiTest {
         tap(if (ar) "الخطوات" else "Steps"); shot("$name-3-steps")
         press(if (ar) "الشهر السابق" else "Previous month"); press("day-20"); shot("$name-4-steps-day")
         press("metric-RESTING_HEART"); shot("$name-5-resting-heart")
-        tap(if (ar) "التحاليل" else "Results"); waitFor("Ferritin"); shot("$name-6-results")
+        press("tab-RESULTS"); waitFor("Ferritin"); shot("$name-6-results")
         tap(if (ar) "الكل" else "All"); shot("$name-7-results-all")
         tap("Vitamin D"); shot("$name-8-test"); pressBack()
-        tap(if (ar) "الأدوية" else "Meds"); shot("$name-9-meds")
-        tap(if (ar) "المزيد" else "More"); tap(if (ar) "ملخص لطبيبك" else "Summary for your doctor"); waitFor("Ferritin"); waitFor("O+"); shot("$name-10-summary"); pressBack()
+        press("tab-MEDS"); shot("$name-9-meds")
+        press("tab-MORE"); tap(if (ar) "ملخص لطبيبك" else "Summary for your doctor"); waitFor("Ferritin"); waitFor("O+"); shot("$name-10-summary"); pressBack()
     }
 
     @Test fun test2_ArabicLight() {
@@ -192,9 +192,9 @@ class AppUiTest {
 
     @Test fun test6_DeleteAll() {
         dark(false); language("en")
-        tap("More"); tap("About and data"); tap("Delete all data"); shot("en-17-delete"); tap("Delete")
+        press("tab-MORE"); tap("About and data"); tap("Delete all data"); shot("en-17-delete"); tap("Delete")
         pressBack()
-        tap("Results"); waitFor("No results yet"); tap("Data"); waitFor("Every day in one place"); tap("Meds"); waitFor("Nothing here yet"); shot("en-18-after-delete")
+        press("tab-RESULTS"); waitFor("No results yet"); press("tab-DATA"); waitFor("Every day in one place"); press("tab-MEDS"); waitFor("Nothing here yet"); shot("en-18-after-delete")
     }
 
     private fun pressBack() {

@@ -4,11 +4,21 @@ import SwiftUI
 struct SihhaApp: App {
     @StateObject private var data = HealthData()
 
+    /// The phone's own look; the UI tests ask for the dark one by name.
+    private static var look: ColorScheme? {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["SIHHA_DARK"] != nil { return .dark }
+        #endif
+        return nil
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(data)
                 .environment(\.layoutDirection, Lang.isArabic ? .rightToLeft : .leftToRight)
+                .environment(\.locale, Locale(identifier: Lang.isArabic ? "ar_SA@numbers=latn;calendar=gregorian" : "en_US"))
+                .preferredColorScheme(Self.look)
                 .tint(Look.accent)
                 .foregroundStyle(Look.ink)
         }
@@ -95,7 +105,7 @@ struct TodayView: View {
                 Rows {
                     row("testtube.2", tr("Results", "التحاليل"),
                         series.isEmpty ? tr("Add the values from your last lab report", "أضف قيم آخر تقرير")
-                            : counted(series.count, "test", "tests", "تحليل واحد", "تحليلان", "تحاليل", "تحليلًا") + (outside.isEmpty ? tr(", all in range", "، كلها ضمن المدى") : tr(", \(outside.count) outside the range", "، منها \(outside.count) خارج المدى")),
+                            : counted(series.count, "test", "tests", "تحليل واحد", "تحليلان", "تحاليل", "تحليلًا") + (outside.isEmpty ? (series.count == 1 ? tr(", in range", "، ضمن المدى") : tr(", all in range", "، كلها ضمن المدى")) : tr(", \(outside.count) outside the range", "، منها \(outside.count) خارج المدى")),
                         true) { way.results = .all; way.tab = .results }
                     row("calendar", tr("Coming up", "القادم"), due.first.map { "\($0.title) · \(daysAway($0.due))" } ?? tr("No test or visit planned", "لا فحص ولا زيارة مخططة")) { way.results = .next; way.tab = .results }
                     row("pills.fill", tr("Taking now", "أتناوله الآن"),

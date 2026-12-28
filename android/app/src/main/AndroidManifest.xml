@@ -8,8 +8,7 @@
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <!-- HMS Core reads the AppGallery app ID from here (no AGC Gradle plugin); agconnect-services.json is in assets. -->
         <meta-data android:name="com.huawei.hms.client.appid" android:value="appid=120017933" />
-        <activity android:name=".MainActivity" android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+        <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

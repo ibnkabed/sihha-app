@@ -16,6 +16,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -63,7 +64,7 @@ fun App(store: Store, wellness: Wellness, source: HealthSource?) {
                     Triple(Tab.RESULTS, Icons.Filled.Science, tr("Results", "التحاليل")), Triple(Tab.MEDS, Icons.Filled.Medication, tr("Meds", "الأدوية")),
                     Triple(Tab.MORE, Icons.Filled.MoreHoriz, tr("More", "المزيد")),
                 ).forEach { (t, icon, label) ->
-                    NavigationBarItem(way.tab == t, { way.go(t) }, { Icon(icon, null) }, label = { Text(label, maxLines = 1) },
+                    NavigationBarItem(way.tab == t, { way.go(t) }, { Icon(icon, null) }, Modifier.testTag("tab-${t.name}"), label = { Text(label, maxLines = 1) },
                         colors = NavigationBarItemDefaults.colors(look.accent, look.accent, look.inner, look.dim, look.dim))
                 }
             }
@@ -96,7 +97,7 @@ fun PageOf(title: String, back: (() -> Unit)? = null, action: @Composable () -> 
         Text(title, Modifier.weight(1f), fontSize = if (back == null) 26.sp else 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         action()
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 20.dp), Arrangement.spacedBy(10.dp), content = content)
+    Column(Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 20.dp), Arrangement.spacedBy(10.dp), content = content)
 }
 
 @Composable
@@ -135,7 +136,7 @@ fun TodayPage(store: Store, wellness: Wellness, way: Way) = PageOf(tr("Sihha", "
     val taking = store.meds.filter { it.active }
     Rows {
         RowLine(Icons.Filled.Science, tr("Results", "التحاليل"), if (series.isEmpty()) tr("Add the values from your last lab report", "أضف قيم آخر تقرير")
-            else testsWord(series.size) + if (outside.isEmpty()) tr(", all in range", "، كلها ضمن المدى") else tr(", ${outside.size} outside the range", "، منها ${outside.size} خارج المدى"), true) { way.part = Part.ALL; way.go(Tab.RESULTS) }
+            else testsWord(series.size) + if (outside.isEmpty()) (if (series.size == 1) tr(", in range", "، ضمن المدى") else tr(", all in range", "، كلها ضمن المدى")) else tr(", ${outside.size} outside the range", "، منها ${outside.size} خارج المدى"), true) { way.part = Part.ALL; way.go(Tab.RESULTS) }
         RowLine(Icons.Filled.Event, tr("Coming up", "القادم"), due?.let { "${it.title} · ${daysAway(it.due)}" } ?: tr("No test or visit planned", "لا فحص ولا زيارة مخططة")) { way.part = Part.NEXT; way.go(Tab.RESULTS) }
         RowLine(Icons.Filled.Medication, tr("Taking now", "أتناوله الآن"), if (taking.isEmpty()) tr("Nothing yet", "لا شيء بعد") else taking.joinToString(tr(", ", "، ")) { it.name }) { way.go(Tab.MEDS) }
         RowLine(Icons.Filled.Description, tr("Summary for your doctor", "ملخص لطبيبك"), tr("Ready to show or share", "جاهز للعرض أو المشاركة")) { way.go(Tab.MORE); way.page = Page.SUMMARY }

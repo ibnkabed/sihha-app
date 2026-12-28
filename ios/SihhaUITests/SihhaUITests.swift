@@ -27,8 +27,8 @@ final class SihhaUITests: XCTestCase {
     }
 
     private func launch(_ lang: String, watch filled: Bool = false, dark: Bool = false) {
-        XCUIDevice.shared.appearance = dark ? .dark : .light
         app.launchEnvironment = filled ? ["SIHHA_WATCH": watch] : [:]
+        if dark { app.launchEnvironment["SIHHA_DARK"] = "1" }
         app.launchArguments = ["-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "ar" ? "ar_SA" : "en_US"]
         app.launch()
     }
@@ -122,6 +122,15 @@ final class SihhaUITests: XCTestCase {
                 XCTAssertTrue(allow.waitForExistence(timeout: 10), "the Health sheet's confirm button")
                 allow.tap(); sleep(3)
                 if allow.exists && allow.isHittable { allow.tap(); sleep(3) }
+                // Newer iOS then asks how far back the data may go
+                let every = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'All Recorded Data'")).firstMatch
+                if every.waitForExistence(timeout: 3) {
+                    every.tap(); sleep(1)
+                    let last = app.buttons["Allow"].firstMatch
+                    XCTAssertTrue(last.isEnabled, "a period is chosen")
+                    last.tap(); sleep(3)
+                    XCTAssertFalse(every.exists, "the Health sheet closed")
+                }
                 XCTAssertFalse(app.navigationBars["Health Access"].exists, "the Health sheet closed")
             } else {
                 print("UITEST NOTE: the Health access sheet did not appear on this runner")
@@ -224,7 +233,7 @@ final class SihhaUITests: XCTestCase {
     func test2_ArabicLight() {
         walk("ar", dark: false)
         more("أهدافي"); shot("ar-light-11-goals"); back()
-        more("الملف الطبي"); shot("ar-light-12-profile"); back()
+        more("الملف الطبي"); sleep(1); shot("ar-light-12-profile"); back()
         more("عن التطبيق والبيانات"); shot("ar-light-13-about")
     }
 

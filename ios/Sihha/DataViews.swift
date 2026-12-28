@@ -222,7 +222,7 @@ private struct MonthCard: View {
                     Button { day = day == d ? nil : d } label: {
                         ZStack {
                             Ring(share: goal.map { v / $0 } ?? (metric.addsUp ? v / high : 1), color: metric.tone(v, goal: goal, usual: base).ring, width: 3.5)
-                            Text("\(d)").font(.caption).monospacedDigit()
+                            Text(String(d)).font(.caption).monospacedDigit()
                         }
                         .frame(width: 36, height: 36).frame(maxWidth: .infinity, minHeight: 42)
                         .background(day == d ? Look.inner : .clear, in: RoundedRectangle(cornerRadius: 12))
@@ -230,7 +230,7 @@ private struct MonthCard: View {
                     .buttonStyle(.plain).accessibilityIdentifier("day-\(d)")
                     .accessibilityLabel("\(Day.shown(month + String(format: "-%02d", d), year: false)): \(metric.format(v)) \(metric.unitText)")
                 } else {
-                    Text("\(d)").font(.caption).foregroundStyle(Look.dim.opacity(0.6)).frame(height: 42)
+                    Text(String(d)).font(.caption).foregroundStyle(Look.dim.opacity(0.6)).frame(height: 42)
                 }
             }
         }
