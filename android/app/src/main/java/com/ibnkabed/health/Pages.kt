@@ -149,10 +149,12 @@ fun MedsPage(store: Store) {
 
 @Composable
 fun MorePage(way: Way) = PageOf(tr("More", "المزيد")) {
+    val context = LocalContext.current
     Rows {
         RowLine(Icons.Filled.Description, tr("Summary for your doctor", "ملخص لطبيبك"), tr("Out of range, changes, meds and profile", "ما خرج عن المدى وما تغيّر والأدوية والملف"), true) { way.page = Page.SUMMARY }
         RowLine(Icons.Filled.Badge, tr("Medical profile", "الملف الطبي"), tr("Blood type, conditions, allergies, doctors", "فصيلة الدم والحالات والحساسية والأطباء")) { way.page = Page.PROFILE }
         RowLine(Icons.Filled.Flag, tr("My goals", "أهدافي"), tr("Steps, sleep and exercise a day", "الخطوات والنوم والتمارين في اليوم")) { way.page = Page.GOALS }
+        RowLine(Icons.Filled.Sms, tr("Support", "الدعم الفني"), tr("Report a problem or ask a question", "بلّغ عن مشكلة أو اسأل سؤالًا")) { Support.open(context) }
         RowLine(Icons.Filled.Info, tr("About and data", "عن التطبيق والبيانات"), tr("Export, import, delete", "التصدير والاستيراد والحذف")) { way.page = Page.ABOUT }
     }
 }

@@ -10,6 +10,7 @@ struct MoreView: View {
                 NavigationLink { VisitView() } label: { RowLine(symbol: "doc.text.fill", title: tr("Summary for your doctor", "ملخص لطبيبك"), text: tr("Out of range, changes, meds and profile", "ما خرج عن المدى وما تغيّر والأدوية والملف"), first: true) }
                 NavigationLink { ProfileView() } label: { RowLine(symbol: "person.text.rectangle.fill", title: tr("Medical profile", "الملف الطبي"), text: tr("Blood type, conditions, allergies, doctors", "فصيلة الدم والحالات والحساسية والأطباء")) }
                 NavigationLink { GoalsView() } label: { RowLine(symbol: "target", title: tr("My goals", "أهدافي"), text: tr("Steps, sleep and exercise a day", "الخطوات والنوم والتمارين في اليوم")) }
+                Button { UIApplication.shared.open(Support.url) } label: { RowLine(symbol: "text.bubble.fill", title: tr("Support", "الدعم الفني"), text: tr("Report a problem or ask a question", "بلّغ عن مشكلة أو اسأل سؤالًا")) }
                 NavigationLink { AboutView() } label: { RowLine(symbol: "info.circle.fill", title: tr("About and data", "عن التطبيق والبيانات"), text: tr("Export, import, delete", "التصدير والاستيراد والحذف")) }
             }
             .buttonStyle(.plain)

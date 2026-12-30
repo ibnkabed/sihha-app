@@ -168,6 +168,7 @@ final class SihhaUITests: XCTestCase {
 
         // More: the profile, the goals, about and export
         tab("More")
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Support'")).firstMatch.waitForExistence(timeout: 5), "the support row")
         shot("en-13-more")
         more("My goals")
         let steps = app.steppers["goal-STEPS"]

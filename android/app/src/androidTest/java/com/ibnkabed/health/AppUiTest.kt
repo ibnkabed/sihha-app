@@ -19,6 +19,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.FixMethodOrder
 import org.junit.Rule
@@ -160,6 +161,7 @@ class AppUiTest {
         waitFor("Vitamin D re-test"); shot("en-12-coming-up")
 
         press("tab-MORE"); shot("en-13-more")
+        waitFor("Report a problem or ask a question"); assertTrue(Support.url, Support.url.startsWith("https://ibnkabed-support.pages.dev/?app=sihha&v=${BuildConfig.VERSION_NAME}&os=android&lang=en"))
         tap("Medical profile"); field("Blood type", "O+"); tap("Save"); waitFor("Saved"); shot("en-14-profile")
         pressBack()
         tap("My goals"); press("less-STEPS"); press("less-STEPS"); waitFor("9,000 steps"); shot("en-15-goals")

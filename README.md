@@ -58,6 +58,10 @@ The Android app is in [`android/`](android) (Kotlin and Jetpack Compose, Gradle)
 
 Everything stays on your phone. See [PRIVACY.md](PRIVACY.md).
 
+## Support
+
+A problem or a question? Write on the [support page](https://ibnkabed-support.pages.dev/?app=sihha&lang=en), or choose Support in the app.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
